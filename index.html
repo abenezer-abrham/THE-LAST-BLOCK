@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LAST BLOCK</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="scene-container"></div>
+
+  <div id="ui-root">
+    <!-- Main Menu -->
+    <section id="main-menu" class="overlay-screen">
+      <div class="menu-card">
+        <h1>THE LAST BLOCK</h1>
+        <p class="subtitle">Mission 1 — The Scavenger Run</p>
+        <div class="menu-actions">
+          <button id="btn-continue" type="button" class="hidden primary">Continue</button>
+          <button id="btn-new-game" type="button" class="primary">New Game</button>
+          <button id="btn-menu-settings" type="button">Settings</button>
+          <button id="btn-menu-controls" type="button">Controls</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gameplay HUD -->
+    <section id="hud" class="hud hidden">
+      <div id="damage-flash" class="damage-flash"></div>
+      <div class="hud-top-left" id="hud-clock">SHELTER DISTRICT</div>
+      <div class="hud-top-center" id="hud-objective">Loading objectives...</div>
+      <button class="hud-top-right" id="btn-pause" type="button">Pause [Esc]</button>
+
+      <div class="hud-crosshair" id="hud-crosshair"></div>
+      <div class="hud-prompt hidden" id="hud-prompt"></div>
+      <div class="hud-notifications" id="hud-notifications"></div>
+
+      <div class="hud-bottom-left">
+        <div class="stat-row">HP <span id="hud-health">100</span> <span class="hint">[H] Medkit</span></div>
+        <div class="stat-bar"><div id="hud-stamina-fill" style="width: 100%"></div></div>
+      </div>
+      <div class="hud-bottom-right">
+        <div id="hud-ammo">Machine Gun · 45 / 150</div>
+        <div class="hint">[1/2/Q] Gun · [R] Reload · [Tab] Bag</div>
+      </div>
+
+      <!-- Mobile Touch Controls (auto-enabled on touch devices) -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="touch-look-zone" class="touch-look-zone"></div>
+        <div id="touch-stick-zone" class="touch-stick-zone">
+          <div id="touch-stick-knob" class="touch-stick-knob"></div>
+        </div>
+        <div class="touch-actions">
+          <button id="tbtn-fire" type="button" class="tbtn tbtn-fire">FIRE</button>
+          <button id="tbtn-aim" type="button" class="tbtn">AIM</button>
+          <button id="tbtn-sprint" type="button" class="tbtn">RUN</button>
+          <button id="tbtn-interact" type="button" class="tbtn tbtn-use">USE</button>
+          <button id="tbtn-reload" type="button" class="tbtn">RELOAD</button>
+          <button id="tbtn-medkit" type="button" class="tbtn">HEAL</button>
+          <button id="tbtn-weapon" type="button" class="tbtn">GUN</button>
+          <button id="tbtn-bag" type="button" class="tbtn">BAG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Menu -->
+    <section id="pause-menu" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2>Paused</h2>
+        <div class="menu-actions">
+          <button id="btn-resume" type="button" class="primary">Resume</button>
+          <button id="btn-pause-settings" type="button">Settings</button>
+          <button id="btn-pause-controls" type="button">Controls</button>
+          <button id="btn-restart" type="button">Restart Mission</button>
+          <button id="btn-to-menu" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory Overlay -->
+    <section id="inventory-modal" class="overlay-screen hidden">
+      <div class="menu-card wide">
+        <div class="modal-header">
+          <h2>Inventory</h2>
+          <span id="inventory-capacity">0 / 12 slots</span>
+        </div>
+        <div id="inventory-grid" class="inv-grid"></div>
+        <div class="menu-actions">
+          <button id="btn-close-inventory" type="button">Close [Tab / Esc]</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Modal -->
+    <section id="settings-modal" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2>Settings</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+          </label>
+          <label class="setting-row">
+            <span>Mouse Sensitivity</span>
+            <input id="opt-sens" type="range" min="0.1" max="1.5" step="0.05" value="0.5" />
+          </label>
+          <label class="setting-row">
+            <span>Graphics Quality</span>
+            <select id="opt-quality">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high" selected>High</option>
+            </select>
+          </label>
+          <button id="btn-fullscreen" type="button">Toggle Fullscreen</button>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-close-settings" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Modal -->
+    <section id="controls-modal" class="overlay-screen hidden">
+      <div class="menu-card wide">
+        <h2>Controls</h2>
+        <div class="controls-grid">
+          <div><span>Move</span><strong>W / A / S / D</strong></div>
+          <div><span>Sprint</span><strong>Shift</strong></div>
+          <div><span>Look (click game)</span><strong>Mouse</strong></div>
+          <div><span>Aim (over-shoulder)</span><strong>Right Click</strong></div>
+          <div><span>Shoot</span><strong>Left Click</strong></div>
+          <div><span>Reload</span><strong>R</strong></div>
+          <div><span>Interact / Search</span><strong>E</strong></div>
+          <div><span>Use Medkit</span><strong>H</strong></div>
+          <div><span>Inventory</span><strong>Tab</strong></div>
+          <div><span>Pause / Back</span><strong>Esc</strong></div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-close-controls" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results (Victory / Game Over) -->
+    <section id="results-modal" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2 id="results-title">Result</h2>
+        <div id="results-body" class="results-body"></div>
+        <div class="menu-actions">
+          <button id="btn-results-retry" type="button" class="primary">Play Again</button>
+          <button id="btn-results-menu" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
